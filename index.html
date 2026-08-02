@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hoe vol zit jouw emmer? · Planet·ADHD</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,600&family=Asap:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Bricolage+Grotesque:wght@500&family=Archivo:ital,wght@1,800&display=swap');
+  :root{
+    --pa-azure:#3185fc; --pa-azure-700:#1f6ad9; --pa-azure-100:#e1ecff;
+    --pa-red:#f93943; --pa-red-700:#d52630; --pa-red-100:#ffe2e4;
+    --pa-lilac:#81559b; --pa-lilac-700:#623f78; --pa-lilac-100:#ede4f3;
+    --pa-green:#aad922; --pa-green-700:#82a916; --pa-green-100:#effbcb;
+    --pa-silver:#c8d3d5; --pa-silver-100:#eef2f3;
+    --cream:#faf8f5; --cream-dark:#f0ece6; --paper:#ffffff;
+    --ink:#1a1a1a; --ink-soft:#2a2a2a; --muted:#6b6b6b;
+    --font-display:'Playfair Display', Georgia, serif;
+    --font-body:'Asap', system-ui, -apple-system, sans-serif;
+    --shadow-1:0 1px 2px rgba(20,20,30,.04);
+    --shadow-2:0 1px 3px rgba(20,20,30,.05), 0 4px 12px rgba(20,20,30,.04);
+    --shadow-cta:0 6px 18px rgba(249,57,67,.25);
+    --ring:0 0 0 4px rgba(49,133,252,.18);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:var(--font-body); background:var(--cream); color:var(--ink-soft);
+    min-height:100vh; display:flex; align-items:flex-start; justify-content:center;
+    padding:24px 16px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:100%; max-width:680px;}
+  .taalbalk{display:flex; justify-content:flex-end; margin-bottom:10px; gap:4px;}
+  .taal{
+    background:transparent; border:1.5px solid transparent; border-radius:999px;
+    padding:5px 14px; font-size:.8rem; font-weight:600; color:var(--muted);
+    transition:all 140ms ease; cursor:pointer; font-family:inherit;
+  }
+  .taal:hover{color:var(--pa-azure-700);}
+  .taal.actief{background:var(--paper); border-color:var(--pa-silver); color:var(--ink);}
+  .card{
+    background:var(--paper); border:1px solid var(--pa-silver); border-radius:20px;
+    padding:36px 30px; box-shadow:var(--shadow-2);
+  }
+  .eyebrow{
+    color:var(--pa-lilac); font-weight:500; font-size:.75rem;
+    letter-spacing:.14em; text-transform:uppercase; margin-bottom:12px;
+  }
+  h1{
+    font-family:var(--font-display); font-weight:600; font-size:2rem;
+    line-height:1.15; letter-spacing:-.01em; color:var(--ink); margin-bottom:14px;
+    text-wrap:balance;
+  }
+  h1 em{font-style:italic; color:var(--pa-red);}
+  h2{
+    font-family:var(--font-display); font-weight:600; font-size:1.375rem;
+    line-height:1.3; color:var(--ink); margin-bottom:6px; text-wrap:balance;
+  }
+  p{line-height:1.65; margin-bottom:12px; text-wrap:pretty;}
+  .muted{color:var(--muted); font-size:.875rem;}
+  button{font-family:inherit; cursor:pointer;}
+  .btn{
+    display:inline-flex; align-items:center; gap:10px; background:var(--pa-red); color:#fff; border:none;
+    padding:14px 28px; border-radius:999px; font-size:1rem; font-weight:600;
+    box-shadow:var(--shadow-cta); text-decoration:none;
+    transition:background 140ms cubic-bezier(.2,.8,.2,1), transform 140ms cubic-bezier(.2,.8,.2,1);
+  }
+  .btn:hover{background:var(--pa-red-700); transform:translateY(-1px);}
+  .btn.secundair{background:transparent; color:var(--pa-azure); border:2px solid var(--pa-azure); box-shadow:none;}
+  .btn.secundair:hover{background:var(--pa-azure-100); color:var(--pa-azure-700); border-color:var(--pa-azure-700);}
+  .btn:focus-visible, .blokje:focus-visible, .terug:focus-visible, .taal:focus-visible{outline:none; box-shadow:var(--ring);}
+  .quizkop{display:flex; align-items:flex-start; gap:18px; margin-bottom:14px;}
+  .quizkop .links{flex:1; padding-top:6px;}
+  .progress{height:8px; background:var(--pa-silver-100); border-radius:999px; overflow:hidden; margin-bottom:8px;}
+  .progress > div{height:100%; width:0%; background:var(--pa-azure); border-radius:999px; transition:width 220ms cubic-bezier(.2,.8,.2,1);}
+  .stap{font-size:.75rem; color:var(--muted); letter-spacing:.14em; text-transform:uppercase;}
+  .emmerbox{display:flex; flex-direction:column; align-items:center; flex-shrink:0;}
+  .emmerbox svg{display:block;}
+  .emmerbox .water{transition:y 380ms cubic-bezier(.2,.8,.2,1), height 380ms cubic-bezier(.2,.8,.2,1), fill 380ms ease;}
+  .emmerbox .teller{font-size:.72rem; font-weight:600; color:var(--pa-azure-700); margin-top:4px; letter-spacing:.06em;}
+  .antwoorden{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;}
+  .blokje{
+    text-align:left; background:var(--cream); border:1.5px solid var(--cream-dark); border-radius:14px;
+    padding:16px; font-size:.95rem; line-height:1.5; color:var(--ink-soft);
+    box-shadow:var(--shadow-1); border-top:4px solid var(--pa-silver);
+    transition:border-color 140ms ease, background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+  }
+  .blokje:hover, .blokje:focus-visible{
+    border-color:var(--pa-azure); background:var(--pa-azure-100);
+    transform:translateY(-2px); box-shadow:var(--shadow-2);
+  }
+  .terug{background:none; border:none; color:var(--muted); font-size:.85rem; margin-top:18px; text-decoration:underline;}
+  .terug:hover{color:var(--pa-azure-700);}
+  .badge{
+    display:inline-block; font-weight:700; padding:6px 14px; border-radius:999px;
+    font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:14px;
+  }
+  .blok{border-radius:0 14px 14px 0; padding:18px 20px; margin:16px 0;}
+  .blok h3{
+    font-family:var(--font-body); font-size:.75rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:.14em; margin-bottom:10px;
+  }
+  .blok ul{margin:0 0 0 18px;}
+  .blok li{line-height:1.55; margin-bottom:6px;}
+  .meter{margin:18px 0 8px;}
+  .meter .balk{height:14px; background:var(--pa-silver-100); border-radius:999px; overflow:hidden;}
+  .meter .balk > div{height:100%; border-radius:999px;}
+  .meter .schaal{display:flex; justify-content:space-between; font-size:.72rem; color:var(--muted); margin-top:6px; letter-spacing:.04em;}
+  .mcblok{
+    background:var(--paper); border:1.5px solid var(--pa-silver); border-left:6px solid var(--pa-red);
+    border-radius:14px; padding:22px 22px 20px; margin:20px 0 4px; box-shadow:var(--shadow-2);
+  }
+  .mcblok .mc-eyebrow{color:var(--pa-red); font-weight:600; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; margin-bottom:8px;}
+  .mcblok h2{margin-bottom:4px;}
+  .mcblok .tagline{font-family:var(--font-display); font-style:italic; color:var(--pa-lilac-700); margin-bottom:12px;}
+  .mcblok .feiten{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 2px;}
+  .mcblok .feit{
+    background:var(--pa-silver-100); border-radius:999px; padding:5px 13px;
+    font-size:.78rem; font-weight:600; color:var(--ink-soft);
+  }
+  .mcblok .replay{font-size:.85rem; color:var(--muted); margin:12px 0 0;}
+  .mcblok .replay a{color:var(--pa-azure); font-weight:600; text-decoration:underline;}
+  .mcblok .replay a:hover{color:var(--pa-azure-700);}
+  .resultkop{display:flex; align-items:center; gap:16px;}
+  .zorgnoot{font-size:.85rem; color:var(--muted); font-style:italic; margin-top:14px;}
+  .acties{display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; align-items:center;}
+  .verborgen{display:none;}
+  footer{text-align:center; margin-top:20px;}
+  footer small{color:var(--muted); font-size:.78rem;}
+  .wordmark{font-family:'Bricolage Grotesque', var(--font-body); font-weight:500; color:var(--ink); white-space:nowrap; letter-spacing:0;}
+  .wordmark .adhd{font-family:'Archivo', var(--font-body); font-style:italic; font-weight:800; color:var(--pa-red);}
+  .topbalk{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .topbalk .wordmark{font-size:1.45rem; line-height:1;}
+  .taalbalk{margin-bottom:0;}
+  @media (max-width:520px){
+    .card{padding:26px 20px;} h1{font-size:1.6rem;}
+    .antwoorden{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbalk">
+    <span class="wordmark">planet<span class="adhd">adhd</span></span>
+    <div class="taalbalk">
+      <button class="taal actief" id="knopNL" onclick="zetTaal('nl')">NL</button>
+      <button class="taal" id="knopEN" onclick="zetTaal('en')">EN</button>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="card" id="intro"></div>
+
+  <!-- QUIZ -->
+  <div class="card verborgen" id="quiz">
+    <div class="quizkop">
+      <div class="links">
+        <div class="progress"><div id="balk"></div></div>
+        <div class="stap" id="stap"></div>
+      </div>
+      <div class="emmerbox">
+        <svg width="64" height="68" viewBox="0 0 64 68" aria-hidden="true">
+          <defs><clipPath id="emmerclip"><path d="M13 20 L51 20 L46 60 L18 60 Z"/></clipPath></defs>
+          <rect class="water" id="water" x="10" y="60" width="44" height="0" fill="#3185fc" opacity="0.85" clip-path="url(#emmerclip)"/>
+          <path d="M13 20 L51 20 L46 60 L18 60 Z" fill="none" stroke="#2a2a2a" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M15 20 C15 6, 49 6, 49 20" fill="none" stroke="#2a2a2a" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div class="teller" id="teller">0%</div>
+      </div>
+    </div>
+    <h2 id="vraagTekst"></h2>
+    <div class="antwoorden" id="antwoorden"></div>
+    <button class="terug" id="terugBtn" onclick="terug()"></button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card verborgen" id="resultaat"></div>
+
+  <footer><small id="voettekst"></small></footer>
+</div>
+
+<script>
+const WHATSAPP = "31624108166";
+const MOLLIE = "https://payment-links.mollie.com/payment/g75eQeChjrUpGPyhg7V7b";
+const WA_ICOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>';
+
+// Niveaus: kleur + grens (score 0-30)
+const NIVEAUS = [
+  { max: 8,  key:"ruimte",  kleur:"#82a916", licht:"#effbcb", donker:"#82a916" },
+  { max: 15, key:"gevuld",  kleur:"#3185fc", licht:"#e1ecff", donker:"#1f6ad9" },
+  { max: 22, key:"rand",    kleur:"#81559b", licht:"#ede4f3", donker:"#623f78" },
+  { max: 30, key:"over",    kleur:"#f93943", licht:"#ffe2e4", donker:"#d52630" }
+];
+function waterkleur(frac){
+  if (frac <= 0.28) return "#82a916";
+  if (frac <= 0.52) return "#3185fc";
+  if (frac <= 0.76) return "#81559b";
+  return "#f93943";
+}
+
+const T = {
+nl: {
+  ui:{
+    eyebrowIntro:"De emmer-check · 10 vragen · ± 3 minuten",
+    titel:'Hoe vol zit <em>jouw</em> emmer?',
+    intro1:"Iedereen heeft een emmer: de ruimte in je hoofd en je lijf voor alles wat een dag van je vraagt. Prikkels, taken, verwachtingen, emoties — het druppelt er allemaal in. Zolang er ruimte is, gaat het. Maar een emmer die stilletjes volloopt, merk je vaak pas als hij overstroomt.",
+    intro2:"Tien vragen over je gewone dagen. Bij elk antwoord zie je jouw emmer meebewegen — aan het einde weet je hoe vol hij werkelijk zit, en wat je eerste stap is om ruimte terug te winnen.",
+    intro3:"Geen goed of fout. Antwoord eerlijk over de afgelopen weken — je eerste ingeving klopt meestal.",
+    start:"Start de check", vraag:(i,n)=>"Vraag "+i+" van "+n, terug:"← vorige vraag",
+    eyebrowResultaat:"Jouw resultaat", standBadge:"Jouw emmerstand",
+    meterLinks:"leeg", meterRechts:"overlopend",
+    werkt:"Wat jou nu ruimte geeft",
+    mcEyebrow:"Jouw eerste stap · gratis masterclass",
+    mcNaam:"Vol hoofd, lege emmer",
+    mcTagline:"van overleven naar leven",
+    mcIntro:"In één uur ontdek je waarom jouw hoofd zo vol zit, wat een overlopende emmer met je zenuwstelsel en gezondheid doet — en hoe je hem leert legen, met tools die je dezelfde week nog gebruikt. Voor iedereen met een vol hoofd, met of zonder ADHD-label.",
+    mcFeiten:["Online (live via Zoom)","Do 13 augustus · 1 uur","Gratis live bijwonen"],
+    mcReplay:'Kun je er live niet bij zijn? <a href="{mollie}" target="_blank" rel="noopener">Koop de terugkijklink — € 19 ex btw</a>',
+    cta:"Meld je aan via WhatsApp", opnieuw:"Opnieuw doen",
+    waTekst:(niveau)=>"Hoi Rosanne! Ik heb de emmer-check gedaan en mijn emmerstand is: "+niveau+". Ik wil graag meer weten over de masterclass 'Vol hoofd, lege emmer'.",
+    zorg:"Staat je emmer al maanden op overlopen, en herken je uitputting die niet meer weggaat met een weekend rust? Neem het serieus en bespreek het ook met je huisarts. Deze check is een spiegel, geen diagnose.",
+    voet:'Een check van {wm} · ADHD-coaching'
+  },
+  vragen:[
+    { v:"Je wordt 's ochtends wakker. Wat is je eerste gevoel?",
+      a:["Redelijk uitgerust — ik heb zin om te beginnen","Een beetje vol, maar ik kom goed op gang","Mijn hoofd begint meteen te malen over alles wat moet","Moe vóór de dag begonnen is"]},
+    { v:"Hoe staat het met je appjes, mail en post?",
+      a:["Grotendeels bij","Een paar open dingen, ik kom er wel doorheen","Tientallen ongelezen — af en toe schiet de stress erdoorheen","Ik durf er eigenlijk niet meer in te kijken"]},
+    { v:"En je huis?",
+      a:["Redelijk op orde","Hier en daar een stapel, niets ergs","Achterstallig — het stoort me elke dag een beetje","Ik zie de rommel niet eens meer, ik leef eromheen"]},
+    { v:"Iemand vraagt je spontaan om vanavond iets leuks te doen.",
+      a:["Gezellig, ik kijk ernaar uit","Even schakelen, maar dan heb ik er zin in","Stress — eigenlijk heb ik er geen ruimte voor","Ik zeg af, óf ik ga en betaal er dagen de prijs voor"]},
+    { v:"Hoe lukt concentreren op werk, studie of taken?",
+      a:["Meestal prima","Wisselend, afhankelijk van de dag","Eigenlijk alleen onder deadline-druk","Zelfs simpele dingen komen niet uit mijn handen"]},
+    { v:"Hoe voel je je aan het einde van een gewone dag?",
+      a:["Ik heb nog energie over voor mezelf","Leeg, maar voldaan","Leeg — en het belangrijkste bleef tóch liggen","Ik plof neer en kan niet stoppen met scrollen, maar laad ook niet op"]},
+    { v:"Hoe slaap je de laatste weken?",
+      a:["Goed, meestal uitgerust wakker","Soms lig ik even te malen","Vaak te laat naar bed — de avond is van mij en die geef ik niet op","Moe wakker; mijn brein lijkt 's nachts door te draaien"]},
+    { v:"Een klein plan valt in het water (trein gemist, afspraak verzet).",
+      a:["Jammer, ik schakel om","Even balen, dan door","Het gooit mijn hele dag overhoop","Het is de druppel — tranen, kortsluiting of dichtklappen"]},
+    { v:"Dingen vergeten — afspraken, verjaardagen, brieven?",
+      a:["Zelden","Soms, niets geks","Regelmatig, en ik schaam me er steeds vaker voor","Mensen om me heen rekenen er inmiddels op dát ik het vergeet"]},
+    { v:"Wanneer deed je voor het laatst iets puur voor jezelf — zonder schuldgevoel?",
+      a:["Deze week nog","Een paar weken geleden","Dat kan ik me eerlijk gezegd niet herinneren","Rust voelt onrustig — zodra ik stilzit, stroomt alles binnen"]}
+  ],
+  niveaus:{
+    ruimte:{ naam:"Ruimte in je emmer",
+      kern:"Je emmer heeft ruimte. Er komt genoeg binnen — dat hoort bij een vol leven — maar er stroomt ook regelmatig iets uit: rust, slaap, dingen die je oplaadt. Dat evenwicht is goud waard, en makkelijker te onderhouden dan te herstellen.",
+      tips:["Bescherm wat werkt: je slaap, je herstelmomenten en je nee tegen te veel tegelijk","Leer je eigen eerste signalen van een vollere emmer kennen (korter lontje? slechter slapen?)","Deel wat jou lukt — de mensen om je heen met vollere emmers kunnen je aanpak goed gebruiken"]},
+    gevuld:{ naam:"Goed gevuld",
+      kern:"Je emmer is behoorlijk gevuld. Het gaat — maar je voelt dat er weinig marge is: één drukke week, één tegenvaller, en het klotst over de rand. Dit is precies het moment waarop legen nog makkelijk is. Wacht niet tot het moet.",
+      tips:["Zet één vast leeg-moment in je week: een avond of dagdeel zonder verplichtingen, dat je verdedigt als een afspraak","Doe een dagelijkse mini-braindump: vijf minuten alles uit je hoofd op papier","Kijk kritisch naar je grootste instroom (werk? zorgen? andermans verwachtingen?) en draai die kraan een kwartslag dicht"]},
+    rand:{ naam:"Tot de rand",
+      kern:"Je emmer staat tot de rand. Je functioneert nog — waarschijnlijk vinden mensen je zelfs 'zo sterk' — maar het kost je alles: je slaap, je humeur, je plezier. Kleine dingen voelen als grote dingen. Dat is geen zwakte, dat is natuurkunde: een volle emmer heeft geen ruimte voor druppels.",
+      tips:["Vertraag — letterlijk, fysiek. Loop langzamer, adem langer uit, laat je schouders zakken. Zo geef je je zenuwstelsel het signaal: er zit geen beer achter me aan","Schrap deze week één verplichting. Echt schrappen, niet verzetten — je emmer heeft nú lucht nodig","Leg je hoofd dagelijks leeg op papier en zet je herstel in de agenda vóórdat de week zich vult","Zeg het hardop tegen iemand die je vertrouwt: 'mijn emmer zit vol.' Alleen dragen maakt hem zwaarder"]},
+    over:{ naam:"Je emmer loopt over",
+      kern:"Je emmer stroomt over — misschien al een tijd. Wat je merkt (uitputting, kort lontje, alles vergeten, huilen of juist niets meer voelen) is geen falen. Het is een zenuwstelsel dat al veel te lang op overleven staat. Het belangrijkste dat je nu kunt weten: dit is niet wie jij bent, dit is hoe vol je emmer is. En een emmer kun je legen — stap voor stap, met hulp.",
+      tips:["Slow down — niet als luxe, maar als eerste hulp. Doe alles vandaag nét iets langzamer: lopen, eten, praten, ademen. Je zenuwstelsel staat op 'wegrennen voor een beer' — laat het met je lijf merken dat er geen beer is","Stop met hozen en pak de kraan: welke ene instroom kan deze week écht dicht (of op pauze)?","Kies de kleinst mogelijke vorm van herstel en herhaal die dagelijks: tien minuten buiten, telefoon in een andere kamer, op tijd naar bed","Haal er iemand bij. Een vriend(in), een coach, je huisarts — een overlopende emmer leeg je niet alleen"]}
+  }
+},
+en: {
+  ui:{
+    eyebrowIntro:"The bucket check · 10 questions · ± 3 minutes",
+    titel:'How full is <em>your</em> bucket?',
+    intro1:"Everyone has a bucket: the room in your head and body for everything a day asks of you. Stimuli, tasks, expectations, emotions — it all drips in. As long as there's room, you're fine. But a bucket that quietly fills up is often only noticed when it overflows.",
+    intro2:"Ten questions about your ordinary days. With every answer you'll see your bucket respond — by the end you'll know how full it really is, and what your first step is to win back some room.",
+    intro3:"No right or wrong. Answer honestly about the past few weeks — your first instinct is usually correct.",
+    start:"Start the check", vraag:(i,n)=>"Question "+i+" of "+n, terug:"← previous question",
+    eyebrowResultaat:"Your result", standBadge:"Your bucket level",
+    meterLinks:"empty", meterRechts:"overflowing",
+    werkt:"What gives you room right now",
+    mcEyebrow:"Your first step · free masterclass",
+    mcNaam:"Vol hoofd, lege emmer",
+    mcTagline:"full head, empty bucket — from surviving to living",
+    mcIntro:"In one hour you'll discover why your head is so full, what an overflowing bucket does to your nervous system and health — and how to learn to empty it, with tools you'll use that same week. For anyone with a full head, with or without an ADHD label.",
+    mcFeiten:["Online (live via Zoom)","Thu 13 August · 1 hour","Free to attend live"],
+    mcReplay:'Can\'t make it live? <a href="{mollie}" target="_blank" rel="noopener">Buy the replay — €19 ex VAT</a>',
+    cta:"Sign up via WhatsApp", opnieuw:"Retake the check",
+    waTekst:(niveau)=>"Hi Rosanne! I took the bucket check and my bucket level is: "+niveau+". I'd love to hear more about the 'Vol hoofd, lege emmer' masterclass.",
+    zorg:"Has your bucket been overflowing for months, with exhaustion that a restful weekend no longer fixes? Take it seriously and discuss it with your GP as well. This check is a mirror, not a diagnosis.",
+    voet:'A check by {wm} · ADHD coaching'
+  },
+  vragen:[
+    { v:"You wake up in the morning. What's your first feeling?",
+      a:["Fairly rested — ready to start","A little full, but I get going fine","My head immediately starts churning through everything I have to do","Tired before the day has even begun"]},
+    { v:"How are your messages, email and mail doing?",
+      a:["Mostly up to date","A few open items, I'll get through them","Dozens unread — stress spikes when I think about it","Honestly, I don't dare look anymore"]},
+    { v:"And your home?",
+      a:["Reasonably in order","A pile here and there, nothing serious","Backlogged — it bothers me a little every day","I don't even see the mess anymore, I live around it"]},
+    { v:"Someone spontaneously asks you to do something fun tonight.",
+      a:["Lovely, I'm looking forward to it","Takes a moment to switch gears, then I'm in","Stress — I don't really have room for it","I cancel, or I go and pay the price for days"]},
+    { v:"How is concentrating on work, study or tasks going?",
+      a:["Usually fine","It varies by day","Only under deadline pressure, really","Even simple things won't leave my hands"]},
+    { v:"How do you feel at the end of an ordinary day?",
+      a:["I still have energy left for myself","Empty, but satisfied","Empty — and the most important thing still didn't get done","I collapse on the couch, can't stop scrolling, yet don't recharge either"]},
+    { v:"How have you been sleeping lately?",
+      a:["Well — I usually wake up rested","Sometimes I lie awake churning","Often up too late — the evening is mine and I won't give it up","I wake up tired; my brain seems to run all night"]},
+    { v:"A small plan falls through (missed train, appointment moved).",
+      a:["Shame — I adapt","Briefly annoyed, then I move on","It throws my whole day off","It's the last drop — tears, short-circuit or shutdown"]},
+    { v:"Forgetting things — appointments, birthdays, letters?",
+      a:["Rarely","Sometimes, nothing unusual","Regularly, and I'm increasingly ashamed of it","People around me have come to count on me forgetting"]},
+    { v:"When did you last do something purely for yourself — without guilt?",
+      a:["This week","A few weeks ago","Honestly, I can't remember","Rest feels restless — the moment I sit still, everything floods in"]}
+  ],
+  niveaus:{
+    ruimte:{ naam:"Room in your bucket",
+      kern:"Your bucket has room. Plenty comes in — that's part of a full life — but things flow out regularly too: rest, sleep, whatever recharges you. That balance is precious, and far easier to maintain than to repair.",
+      tips:["Protect what works: your sleep, your recovery moments, and your no to too much at once","Learn your own early signals of a filling bucket (shorter fuse? worse sleep?)","Share what works for you — people around you with fuller buckets could use it"]},
+    gevuld:{ naam:"Well filled",
+      kern:"Your bucket is quite full. You're managing — but you can feel there's little margin: one busy week, one setback, and it sloshes over the edge. This is exactly the moment when emptying is still easy. Don't wait until you have to.",
+      tips:["Put one fixed emptying moment in your week: an evening or half-day without obligations, defended like an appointment","Do a daily mini brain dump: five minutes, everything out of your head onto paper","Look critically at your biggest inflow (work? worries? other people's expectations?) and turn that tap a quarter turn"]},
+    rand:{ naam:"Filled to the brim",
+      kern:"Your bucket is at the brim. You're still functioning — people probably even call you 'so strong' — but it's costing you everything: your sleep, your mood, your joy. Small things feel like big things. That's not weakness, that's physics: a full bucket has no room for drops.",
+      tips:["Slow down — literally, physically. Walk slower, lengthen your out-breath, drop your shoulders. It signals your nervous system: there is no bear chasing me","Cancel one obligation this week. Actually cancel, don't reschedule — your bucket needs air now","Empty your head onto paper daily, and put recovery in your calendar before the week fills itself","Say it out loud to someone you trust: 'my bucket is full.' Carrying it alone makes it heavier"]},
+    over:{ naam:"Your bucket is overflowing",
+      kern:"Your bucket is overflowing — perhaps it has been for a while. What you're noticing (exhaustion, a short fuse, forgetting everything, crying or feeling nothing at all) is not failure. It's a nervous system that has been in survival mode far too long. The most important thing to know right now: this is not who you are, this is how full your bucket is. And a bucket can be emptied — step by step, with help.",
+      tips:["Slow down — not as a luxury, but as first aid. Do everything just a little slower today: walking, eating, talking, breathing. Your nervous system is set to 'run from the bear' — show it with your body that there is no bear","Stop bailing and reach for the tap: which single inflow can genuinely close (or pause) this week?","Choose the smallest possible form of recovery and repeat it daily: ten minutes outside, phone in another room, bed on time","Bring someone in. A friend, a coach, your GP — you don't empty an overflowing bucket alone"]}
+  }
+}
+};
+
+const WORDMARK = '<span class="wordmark">planet<span class="adhd">adhd</span></span>';
+let taal = 'nl';
+let scherm = 'intro';
+let huidige = 0;
+let antwoorden = []; // gewichten 0-3
+const MAXSCORE = 30;
+
+function score(){ return antwoorden.reduce((a,b)=>a+b,0); }
+function zetTaal(t){
+  taal = t;
+  document.documentElement.lang = t;
+  document.getElementById("knopNL").classList.toggle("actief", t==='nl');
+  document.getElementById("knopEN").classList.toggle("actief", t==='en');
+  document.getElementById("voettekst").innerHTML = T[taal].ui.voet.replace('{wm}', WORDMARK);
+  if (scherm === 'intro') renderIntro();
+  else if (scherm === 'quiz') renderVraag();
+  else renderResultaat();
+}
+function vulEmmer(){
+  const frac = Math.min(1, score() / MAXSCORE);
+  const hoogte = Math.round(40 * frac);
+  const water = document.getElementById("water");
+  water.setAttribute("y", 60 - hoogte);
+  water.setAttribute("height", hoogte);
+  water.setAttribute("fill", waterkleur(frac));
+  document.getElementById("teller").textContent = Math.round(frac*100) + "%";
+}
+function renderIntro(){
+  const u = T[taal].ui;
+  document.getElementById("intro").innerHTML =
+    '<div class="eyebrow">' + u.eyebrowIntro + '</div>' +
+    '<h1>' + u.titel + '</h1>' +
+    '<p>' + u.intro1 + '</p><p>' + u.intro2 + '</p>' +
+    '<p class="muted">' + u.intro3 + '</p>' +
+    '<div class="acties"><button class="btn" onclick="start()">' + u.start + '</button></div>';
+  toon("intro");
+}
+function start(){
+  huidige = 0; antwoorden = [];
+  scherm = 'quiz';
+  toon("quiz"); renderVraag();
+}
+function renderVraag(){
+  const u = T[taal].ui;
+  const q = T[taal].vragen[huidige];
+  const n = T[taal].vragen.length;
+  document.getElementById("balk").style.width = (huidige/n*100) + "%";
+  document.getElementById("stap").textContent = u.vraag(huidige+1, n);
+  document.getElementById("vraagTekst").textContent = q.v;
+  vulEmmer();
+  const box = document.getElementById("antwoorden");
+  box.innerHTML = "";
+  q.a.forEach((tekst, i) => {
+    const b = document.createElement("button");
+    b.className = "blokje"; b.textContent = tekst;
+    b.onclick = () => kies(i); // index = gewicht 0-3
+    box.appendChild(b);
+  });
+  const tb = document.getElementById("terugBtn");
+  tb.textContent = u.terug;
+  tb.style.visibility = huidige === 0 ? "hidden" : "visible";
+}
+function kies(gewicht){
+  antwoorden[huidige] = gewicht;
+  huidige++;
+  vulEmmer();
+  if (huidige < T[taal].vragen.length){ renderVraag(); }
+  else { scherm = 'resultaat'; setTimeout(renderResultaat, 420); }
+}
+function terug(){
+  if (huidige > 0){ huidige--; antwoorden.pop(); renderVraag(); }
+}
+function volleEmmer(kleur, frac){
+  const hoogte = Math.max(6, Math.round(38 * frac));
+  return '<svg width="56" height="60" viewBox="0 0 64 68" aria-hidden="true">' +
+    '<defs><clipPath id="emmerclip2"><path d="M13 20 L51 20 L46 60 L18 60 Z"/></clipPath></defs>' +
+    '<rect x="10" y="' + (60-hoogte) + '" width="44" height="' + hoogte + '" fill="' + kleur + '" opacity="0.85" clip-path="url(#emmerclip2)"/>' +
+    (frac >= 0.95 ? '<circle cx="54" cy="26" r="3" fill="' + kleur + '" opacity="0.7"/><circle cx="58" cy="36" r="2.4" fill="' + kleur + '" opacity="0.6"/>' : '') +
+    '<path d="M13 20 L51 20 L46 60 L18 60 Z" fill="none" stroke="#2a2a2a" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M15 20 C15 6, 49 6, 49 20" fill="none" stroke="#2a2a2a" stroke-width="3" stroke-linecap="round"/></svg>';
+}
+function renderResultaat(){
+  const u = T[taal].ui;
+  const s = score();
+  const frac = Math.min(1, s / MAXSCORE);
+  const nivo = NIVEAUS.find(n => s <= n.max);
+  const p = T[taal].niveaus[nivo.key];
+
+  const waLink = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(u.waTekst(p.naam));
+
+  document.getElementById("resultaat").innerHTML =
+    '<div class="eyebrow">' + u.eyebrowResultaat + '</div>' +
+    '<div class="resultkop">' +
+      '<div>' +
+        '<div class="badge" style="background:' + nivo.licht + '; color:' + nivo.donker + '">' + u.standBadge + ' · ' + Math.round(frac*100) + '%</div>' +
+        '<h1>' + p.naam + '</h1>' +
+      '</div>' +
+      '<div style="margin-left:auto">' + volleEmmer(nivo.kleur, frac) + '</div>' +
+    '</div>' +
+    '<div class="meter">' +
+      '<div class="balk"><div style="width:' + Math.round(frac*100) + '%; background:' + nivo.kleur + '"></div></div>' +
+      '<div class="schaal"><span>' + u.meterLinks + '</span><span>' + u.meterRechts + '</span></div>' +
+    '</div>' +
+    '<p>' + p.kern + '</p>' +
+    '<div class="blok" style="background:var(--pa-silver-100); border-left:4px solid ' + nivo.kleur + '">' +
+      '<h3 style="color:' + nivo.donker + '">' + u.werkt + '</h3><ul>' +
+      p.tips.map(t => "<li>" + t + "</li>").join("") + '</ul></div>' +
+    '<div class="mcblok">' +
+      '<div class="mc-eyebrow">' + u.mcEyebrow + '</div>' +
+      '<h2>' + u.mcNaam + '</h2>' +
+      '<div class="tagline">' + u.mcTagline + '</div>' +
+      '<p>' + u.mcIntro + '</p>' +
+      '<div class="feiten">' + u.mcFeiten.map(f => '<span class="feit">' + f + '</span>').join("") + '</div>' +
+      '<p class="replay">' + u.mcReplay.replace('{mollie}', MOLLIE) + '</p>' +
+    '</div>' +
+    (nivo.key === 'over' || nivo.key === 'rand' ? '<p class="zorgnoot">' + u.zorg + '</p>' : '') +
+    '<div class="acties">' +
+      '<a class="btn" href="' + waLink + '" target="_blank" rel="noopener">' + WA_ICOON + u.cta + '</a>' +
+      '<button class="btn secundair" onclick="start()">' + u.opnieuw + '</button>' +
+    '</div>';
+  toon("resultaat");
+}
+function toon(id){
+  ["intro","quiz","resultaat"].forEach(x => document.getElementById(x).classList.add("verborgen"));
+  document.getElementById(id).classList.remove("verborgen");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+zetTaal('nl');
+</script>
+</body>
+</html>
